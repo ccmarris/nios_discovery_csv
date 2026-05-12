@@ -88,6 +88,54 @@ and license tiers will be different — and we have no published numbers
 to extrapolate from. Verify against your target grid before any large
 bulk import.
 
+### 4a. Per-`discoverytask` row ceiling (separate from the DB-row total)
+
+In addition to the cumulative DB-row ceiling above, each individual
+`setdiscoverycsv` invocation has its own per-task ceiling beyond which
+the resulting `discoverytask` errors with the same
+*"Grid master database limit reached"* message — even when the cumulative
+DB is far below the total cap.
+
+On the same TE-V926-class GM, that per-task ceiling sat around **50
+rows**. Pushes of 100 rows in a single CSV errored after the first
+50 had landed; pushes of 40 rows completed cleanly every time.
+
+**Practical chunking targets:**
+
+| CSV size       | Chunks @ 40 rows | Wall-clock (≈30s/chunk) | Notes                         |
+|----------------|-----------------:|------------------------:|-------------------------------|
+| 100            |                3 |                ~1.5 min | smoke test                    |
+| 1,000          |               25 |                  13 min | small demo (one /24)          |
+| 2,000          |               50 |                  25 min | medium demo (one site)        |
+| 10,000         |              250 |             ~2 h 5 min  | full /20 worth                |
+| 26,000 (/16 @ 40% fill) |     650 |             ~5 h 30 min | large demo                    |
+| 45,000 (/16 @ 70% fill) |   1,125 |             ~9 h 30 min | a saturated /16               |
+
+Each chunk runs as its own `discoverytask`, so progress is observable
+and resumable. If a chunk errors, the next one usually succeeds — the
+worker self-resets between tasks. Plan accordingly: a /16 demo is an
+overnight job, not a coffee-break job.
+
+If you find a NIOS configuration knob that raises the per-task ceiling
+(beyond `unmanaged_ips_limit`, which appears to apply elsewhere),
+please open a PR documenting it.
+
+### 4b. The mode=FULL stuck-task gotcha
+
+If the discoverytask gets into an `ERROR` state on a previous run, the
+next `setdiscoverycsv` invocation can come back with `mode=FULL` instead
+of `mode=CSV`, error at 0 rows, and report misleading status counts.
+The fix is to restart the Network Insight member (the discovery worker
+runs there, not on the GM). User shell on the NI member only exposes:
+
+```text
+restart            (dhcp | dns | tftp | http_fd | ftp | ntp | captive_portal)
+restart_product    (full appliance reboot — ~5 min downtime)
+```
+
+`restart_product` is the bigger hammer but reliably clears the bad state.
+Fresh tasks land cleanly afterward.
+
 ## 5. `setdiscoverycsv` doesn't create `discovery:device` records
 
 The CSV path populates `ipv4address.discovered_data` only. It does NOT
