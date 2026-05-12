@@ -251,3 +251,34 @@ To populate a clean demo:
    (not valid) or REPLACE on first write (fails on empty zone).
 7. **Discovery data via `setdiscoverycsv`**; DNS records via the regular
    `csv_import` host-record path. Two different fileop endpoints.
+
+## 11. What "before" and "after" look like in IPAM
+
+The visual difference between an IP that has a host record but no
+`discovered_data`, and one that has both, is the entire reason for using
+the CSV path.
+
+**Before** — an IP with a host record only (the `csv_import`
+`header-hostrecord` path created the FQDN, but `setdiscoverycsv` has
+not yet run for this IP):
+
+![empty discovered data panel](img/before-empty-discovery.png)
+
+The IP appears USED with a hostname, but the "Discovered Data" panel
+underneath is empty. NetBIOS Name, MAC Address, OS, Device Vendor, port
+information — every field a NetMRI sync or asset scanner would
+contribute — is blank.
+
+**After** — same panel after `setdiscoverycsv` lands for that IP:
+
+![populated discovered data panel](img/after-populated-discovery.png)
+
+NetBIOS Name, Discovered MAC, OS string, vendor, model, open_ports,
+port speed/duplex/status, attached-device fields — populated. That's
+the "Discovered Data" the WAPI doc and Chris's original post are
+talking about, and it's what this tool produces.
+
+The two screenshots above are from the same NIOS grid taken minutes
+apart — host records were imported first via `csv_import`, then a
+chunked `setdiscoverycsv` pass populated discovery data on a subset of
+IPs (see §4a on the per-task ceiling and chunking cadence).
