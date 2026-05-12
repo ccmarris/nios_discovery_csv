@@ -46,14 +46,13 @@ __version__ = '0.0.2'
 __author__ = 'Chris Marrison'
 __author_email__ = 'chris@infoblox.com'
 
+import argparse
+import configparser
 import logging
 import os
 import sys
+
 import requests
-import argparse
-import configparser
-import datetime
-import time
 
 
 def parseargs():
@@ -71,11 +70,11 @@ def parseargs():
                         help="Override ini file")
     parse.add_argument('-f', '--file', type=str, default='csv_data.csv',
                         help="Override csv import file")
-    parse.add_argument('-v', '--view', type=str, 
+    parse.add_argument('-v', '--view', type=str,
                         help="Network View", default='default')
-    parse.add_argument('-a', '--action', type=str, 
+    parse.add_argument('-a', '--action', type=str,
                         help="Change default action of INSERT (e.g. DELETE) for CSV Import")
-    parse.add_argument('-d', '--debug', action='store_true', 
+    parse.add_argument('-d', '--debug', action='store_true',
                         help="Enable debug messages")
 
     return parse.parse_args()
@@ -109,12 +108,12 @@ def read_ini(ini_filename):
             # Check for key in BloxOne section
             if key in cfg['NIOS']:
                 config[key] = cfg['NIOS'][key].strip("'\"")
-                logging.debug('Key {} found in {}: {}'.format(key, ini_filename, config[key]))
+                logging.debug(f'Key {key} found in {ini_filename}: {config[key]}')
             else:
-                logging.warning('Key {} not found in NIOS section.'.format(key))
+                logging.warning(f'Key {key} not found in NIOS section.')
                 config[key] = ''
     else:
-        logging.warning('No BloxOne Section in config file: {}'.format(ini_filename))
+        logging.warning(f'No BloxOne Section in config file: {ini_filename}')
         config['api_key'] = ''
 
     return config

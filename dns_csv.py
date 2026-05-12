@@ -10,10 +10,9 @@ setdiscoverycsv. This path is robust to millions of rows per Infoblox docs.
 Reference: NIOS Administrator Guide → "CSV Import Reference"
 """
 from __future__ import annotations
-import csv
-import ipaddress
-from typing import Iterable
 
+import csv
+from collections.abc import Iterable
 
 # ---------- Zone discovery ------------------------------------------------
 
@@ -116,7 +115,8 @@ def generate_dns_bundle(discovery_rows: list[dict],
 
 
 if __name__ == "__main__":
-    import argparse, json, sys
+    import argparse
+    import json
     ap = argparse.ArgumentParser()
     ap.add_argument("discovery_csv", help="simulator output CSV to mirror as DNS")
     ap.add_argument("--zones-out", default="dns_zones.csv")

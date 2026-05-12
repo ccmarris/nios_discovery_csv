@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nios-discovery-csv"
+version = "0.2.0"
+description = "NIOS Discovery CSV import with empirically-verified schema + validator"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Chris Marrison"}, {name = "Layer 8 contributors"}]
+license = {text = "BSD-2-Clause"}
+dependencies = [
+    "requests>=2.31",
+    "urllib3>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.5",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+nios-discovery-import = "nios_discovery_import:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C90"]
+ignore = [
+    "E501",  # long lines are sometimes useful
+    "E741",  # short var names (id, etc) OK
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"

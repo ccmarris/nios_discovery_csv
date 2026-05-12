@@ -46,15 +46,10 @@ __version__ = '0.0.1'
 __author__ = 'Chris Marrison'
 __author_email__ = 'chris@infoblox.com'
 
-import logging
 import argparse
-import json
 import ipaddress
-import os
-import sys
-import requests
-import datetime
-import time
+import json
+import logging
 
 
 def parseargs():
@@ -72,13 +67,13 @@ def parseargs():
                         help="Override ini file")
     parse.add_argument('-f', '--file', type=str, default='csv_data.csv',
                         help="Override csv import file")
-    parse.add_argument('-m', '--monitor', action='store_true', 
+    parse.add_argument('-m', '--monitor', action='store_true',
                         help="Monitor Status of Import")
-    parse.add_argument('-s', '--status', type=str, 
+    parse.add_argument('-s', '--status', type=str,
                         help="Get Status of CSV Import Job Specified")
-    parse.add_argument('-a', '--action', type=str, 
+    parse.add_argument('-a', '--action', type=str,
                         help="Change default action of INSERT (e.g. DELETE) for CSV Import")
-    parse.add_argument('-d', '--debug', action='store_true', 
+    parse.add_argument('-d', '--debug', action='store_true',
                         help="Enable debug messages")
 
     return parse.parse_args()
@@ -104,28 +99,28 @@ def build_field_test(filename:str = 'field_test_import.csv',
     '''
     '''
     field_names: list
-    ipv4: ipaddress.IPv4Address 
+    ipv4: ipaddress.IPv4Address
     octet: int
 
     logging.info('Generating field list')
     for field in fields.keys():
         field_names.append(fields.get(field))
-    
+
     logging.info('')
 
     for index in range(len(field_names)):
         octet = 10 + index
         ipv4 = ipaddress.ip_address(f'192.168.1.{octet}')
-        
-        
-        
-        
 
 
-	
-	
 
-	
+
+
+
+
+
+
+
 
 
 def main():
