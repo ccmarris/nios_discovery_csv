@@ -1,5 +1,17 @@
 # NIOS Discovery CSV Fields
 
+> **Empirical update (2026-05):** The field list in §3 below is the WAPI
+> documentation's view of `discoverydata`. In practice the CSV import path
+> accepts only a subset of these names — most of the long human-friendly
+> aliases are silently dropped, and a few enum columns will crash the
+> appliance if you send an invalid value. The empirically-verified
+> writable set is in [`docs/CSV_FORMAT.md`](docs/CSV_FORMAT.md), the
+> operational gotchas are in [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md),
+> and the machine-readable schema lives at
+> [`schema/discovery_schema.json`](schema/discovery_schema.json). Treat
+> the docs/ files as authoritative for "what to put in a CSV header" and
+> this doc as background on what NIOS *reports back* over WAPI.
+
 NIOS has multiple discovery mechanisms as part of the DDI solution. Data learnt by these discovery processes populates a set of discovery metadata fields built in to the solution.
 
 Discovery sources include: Built-in network discovery using protocols such as ping, nmap and netbios, Virtual/cloud discovery, Network Insight and external sources such as NetMRI.
