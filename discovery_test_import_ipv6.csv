@@ -1,0 +1,4 @@
+ip_address,last_discovered_timestamp,first_discovered_timestamp,netbios_name,os,discovered_name,discoverer
+2001:db8:cafe::2,2026-05-13 06:35:41,2026-05-13 06:35:41,FRED-V6,MacOS X,fred.local,AcmeDiscovery
+2001:db8:cafe::3,2026-05-13 06:35:41,2026-05-13 06:35:41,FRED2-V6,MacOS X,fred2.local,AcmeDiscovery
+198.18.30.10,2026-05-13 06:35:41,2026-05-13 06:35:41,DS-HOST,Linux,dualstack.local,AcmeDiscovery

@@ -23,6 +23,8 @@ A simple example of this file format with some basic discovery metadata is shown
 192.168.1.2,2015-05-15 06:35:41,2015-05-15 06:35:41,FRED,MacOS X,fred.local,AcmeDiscovery
 192.168.1.3,2015-05-15 06:35:41,2015-05-15 06:35:41,FRED2,MacOS X,fred2.local,AcmeDiscovery
 
+The `ip_address` column accepts both IPv4 and IPv6 strings. When NIOS sees a v6 address it populates the matching `ipv6address.discovered_data` object — parallel to `ipv4address.discovered_data` for v4. Both WAPI objects expose the same `discoverydata` field set, so the same row schema applies regardless of protocol. A single CSV may freely mix v4 and v6 rows; see `discovery_test_import_ipv6.csv` for a dual-protocol example.
+
 
 This can be imported through the API using the fileop API endpoint using the uploadinit and setdiscoverycsv functions. (See NIOS API documentation for details.)
 

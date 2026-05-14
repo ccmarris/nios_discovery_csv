@@ -24,7 +24,12 @@ to track progress.
 
 ```text
 Core columns (you almost always want all five):
-  ip_address                   IPv4 string. REQUIRED.
+  ip_address                   IPv4 or IPv6 string. REQUIRED.
+                               For IPv6, NIOS populates the matching
+                               ipv6address.discovered_data record
+                               (parallel to ipv4address for v4). A single
+                               CSV may mix protocols — each row is routed
+                               by the address-type of `ip_address`.
   last_discovered_timestamp    "YYYY-MM-DD HH:MM:SS" GMT. REQUIRED.
   first_discovered_timestamp   "YYYY-MM-DD HH:MM:SS" GMT.
   discovered_name              FQDN of the discovered host.
