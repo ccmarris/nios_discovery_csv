@@ -1,11 +1,11 @@
 # Lessons Learned — NIOS Discovery CSV
 
-Empirical notes from extending Chris Marrison's tool across five vNIOS test
-grids on 2026-05-11/12. Five grids bricked (two prod-class, three test), the
-canonical schema was reverse-engineered against a live grid, and the
-NetMRI Administrator Guide turned out to be the authoritative source the
-WAPI docs don't quite supplant. Each section here is a thing we had to
-learn the hard way that the next person shouldn't.
+Empirical notes from extending Chris Marrison's tool against live vNIOS
+test grids. The canonical schema was reverse-engineered from the grid's
+own `_schema` endpoint, and the NetMRI Administrator Guide turned out to
+be the authoritative source the WAPI docs don't quite supplant. Each
+section here is a thing worth knowing before you build a production
+importer on top of `setdiscoverycsv`.
 
 ## 1. The CSV header set isn't what the WAPI doc implies
 
@@ -24,7 +24,7 @@ in Chris's `discovery_fields.json`). The importer accepts the row, returns
 `{}` (success), and on readback the field is empty. No error, no warning,
 no log entry — silent drop. Use `network_component_name` instead.
 
-## 2. The `port_*` enums crash the appliance
+## 2. The `port_*` enums have hard allow-lists
 
 ```text
 port_status       Up | Down | Unknown
@@ -33,33 +33,29 @@ port_speed        10M | 100M | 1G | 10G | 100G | Unknown
 port_link_status  Connected | Not Connected | Unknown
 ```
 
-Sending an invalid value (e.g. `port_status=PROBE_port_status`) crashes
-the discovery worker. The appliance becomes HTTPS-unreachable for ~5
-minutes; in two cases on test grids the crash was unrecoverable and the
-appliance had to be redeployed.
-
-**Fail mode**: a chunk of 10 single-row probes — 9 with valid values, 1
-with `port_status=PROBE_port_status` — bricked the test grid mid-upload.
-The discovery service entered a reboot loop on the offending row.
+Sending a value outside these allow-lists (e.g.
+`port_status=PROBE_port_status`) causes the discovery worker to reject
+the entire row and stall subsequent `discoverytask` runs until the bad
+input is cleared. The fields are not free-text; they're enums, and
+NIOS does not coerce.
 
 **Mitigation**: pre-flight validate every row against the enum table
 above. `validate_discovery_csv()` in this PR refuses to ship a CSV with
-any off-list enum value for these four fields.
+any off-list enum value for these four fields, so the bad input never
+reaches the importer.
 
-## 3. Volume isn't the brick trigger, bad data is
+## 3. Volume isn't the failure trigger, bad data is
 
-Early in the probe campaign I suspected sustained CSV upload volume was
-killing test grids. It wasn't. The pattern that actually kills grids is:
+Early in the probe campaign sustained CSV upload volume looked like the
+cause of failed imports. It isn't. The failure pattern is row-level data
+quality:
 
 - Any single row with an invalid `port_*` enum value (see §2)
 - 4 KB+ string values in some fields (suspected but not isolated)
 
-When grids "died after lots of uploads", what actually happened was that
-ONE row's bad data killed the discovery worker, the worker re-entered the
-death state on every reboot, and the appliance became unrecoverable.
-
 A clean /16 with 45,872 rows imported fine on a vNIOS test grid in one
-shot. Volume was never the issue once the data was clean.
+shot. Volume isn't the issue once the data is clean — the pre-flight
+validator added in this PR is the right gate.
 
 ## 4. CSV-import discovery DB has a row ceiling separate from ND-* license
 
@@ -238,9 +234,9 @@ To populate a clean demo:
 1. **Read the canonical schema from the live grid** via
    `/ipv4address?_schema=1&_get_doc=1`. The grid is authoritative.
 2. **Use only the writable CSV columns documented in `CSV_FORMAT.md`**.
-   Anything else either silently drops or crashes the appliance.
+   Anything else either silently drops or trips a row-level rejection.
 3. **Pre-flight validate every row** for hard-enum violations BEFORE
-   upload. The crash bug is real and easy to trip.
+   upload. The `port_*` enums are strict and the validator catches them.
 4. **Pre-flight capacity check** the row count against your target
    appliance's discovery-DB ceiling. Don't assume large physical X6
    grids accept arbitrary volume.

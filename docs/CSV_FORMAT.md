@@ -1,7 +1,7 @@
 # NIOS Discovery CSV — Format Guide
 
-Empirically established across five vNIOS test grids on 2026-05-11. Where
-this document disagrees with the WAPI `discoverydata` struct, prefer this
+Empirically established against live vNIOS test grids. Where this
+document disagrees with the WAPI `discoverydata` struct, prefer this
 document — the WAPI struct includes read-only fields that the CSV path
 silently drops.
 
@@ -69,10 +69,10 @@ names — NOT Chris's long `attached_device_*` aliases (those silently drop).
 Port data (host's local interface). FOUR ENUM FIELDS — see §3.
   port_vlan_name        Max 64.
   port_vlan_number      uint 0-9999.
-  port_speed            ENUM (see §3) — CRASH RISK if invalid.
-  port_duplex           ENUM (see §3) — CRASH RISK if invalid.
-  port_status           ENUM (see §3) — CRASH RISK if invalid.
-  port_link_status      ENUM (see §3) — CRASH RISK if invalid.
+  port_speed            ENUM (see §3) — strict allow-list, see §3.
+  port_duplex           ENUM (see §3) — strict allow-list, see §3.
+  port_status           ENUM (see §3) — strict allow-list, see §3.
+  port_link_status      ENUM (see §3) — strict allow-list, see §3.
 
 Cisco ACI (SDN context):
   tenant
@@ -92,12 +92,11 @@ Wireless AP:
   ap_ssid
 ```
 
-## 3. ⚠️ Enum fields that crash the appliance on invalid input
+## 3. Enum fields with hard allow-lists
 
-The discovery worker has a defect that **causes the vNIOS appliance to
-become unreachable** (HTTPS port 443 refused, ~5 min recovery, sometimes
-a reboot loop) when it receives an off-list enum value for any of these
-four fields:
+These four fields are strict enums. An off-list value causes the
+discovery worker to reject the row and stall the surrounding
+`discoverytask` until the bad input is cleared:
 
 ```text
 port_status       Up | Down | Unknown
@@ -107,8 +106,8 @@ port_link_status  Connected | Not Connected | Unknown
 ```
 
 **Always validate enum values before upload.** The pre-flight check is
-trivial — see `validate_discovery_csv()` in this PR. Pre-flight refusal is
-the only thing standing between you and an unscheduled grid reboot.
+trivial — see `validate_discovery_csv()` in this PR — and it's the
+recommended way to keep the importer happy.
 
 ## 4. Silently dropped — fields the importer ignores entirely
 

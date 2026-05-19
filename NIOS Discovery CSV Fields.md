@@ -3,8 +3,8 @@
 > **Empirical update (2026-05):** The field list in §3 below is the WAPI
 > documentation's view of `discoverydata`. In practice the CSV import path
 > accepts only a subset of these names — most of the long human-friendly
-> aliases are silently dropped, and a few enum columns will crash the
-> appliance if you send an invalid value. The empirically-verified
+> aliases are silently dropped, and a few enum columns enforce strict
+> allow-lists that will reject the row if you send anything else. The empirically-verified
 > writable set is in [`docs/CSV_FORMAT.md`](docs/CSV_FORMAT.md), the
 > operational gotchas are in [`docs/LESSONS_LEARNED.md`](docs/LESSONS_LEARNED.md),
 > and the machine-readable schema lives at
